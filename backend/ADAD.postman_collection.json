@@ -1,0 +1,311 @@
+{
+  "info": {
+    "name": "ADAD — API carros",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Exemplos manuais. Executar criação do carro e utilizador antes da review. carId e userId são preenchidos pelos pedidos de criação. Não substituir por IDs do dataset antes de executar os exemplos DELETE. POST /carros e POST /users aceitam também arrays (ver README). Não exige autenticação na configuração local."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "carId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reviewYear",
+      "value": "2026",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Criar carro de demonstração",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/carros",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": 900001,\n  \"marca\": \"Teste ADAD\",\n  \"modelo\": \"Demonstracao\",\n  \"ano\": 2026,\n  \"combustivel\": \"Gasolina\",\n  \"potencia_cv\": 100,\n  \"cor\": \"Branco\",\n  \"preco_eur\": 20000,\n  \"caixa_velocidades\": \"Manual\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set('carId', pm.response.json().data._id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Criar utilizador de demonstração",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Aluno de teste\",\n  \"email\": \"aluno@example.invalid\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set('userId', pm.response.json().data._id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Criar review (repetir devolve 409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}/review/{{carId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"score\": 5,\n  \"comentario\": \"Review de demonstracao\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "4. Carro e média",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/carros/{{carId}}"
+      }
+    },
+    {
+      "name": "5. Utilizador e top 3",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users/{{userId}}"
+      }
+    },
+    {
+      "name": "6. Listar carros",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/carros?page=1&limit=20"
+      }
+    },
+    {
+      "name": "7. Listar utilizadores",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users?page=1&limit=20"
+      }
+    },
+    {
+      "name": "8. Top 10 por média",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/carros/top/10"
+      }
+    },
+    {
+      "name": "9. Número de reviews descendente",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/carros/ratings/desc"
+      }
+    },
+    {
+      "name": "10. Mais cinco estrelas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/carros/star"
+      }
+    },
+    {
+      "name": "11. Avaliados no ano",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/carros/{{reviewYear}}"
+      }
+    },
+    {
+      "name": "12. Alias explícito de ano",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/carros/year/{{reviewYear}}"
+      }
+    },
+    {
+      "name": "13. Marca",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/carros/marca/Toyota"
+      }
+    },
+    {
+      "name": "14. Combustível",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/carros/combustivel/Gasolina"
+      }
+    },
+    {
+      "name": "15. Intervalo de preços",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/carros/preco?min=20000&max=40000"
+      }
+    },
+    {
+      "name": "16. Estatísticas por marca",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/carros/estatisticas?page=1&limit=20"
+      }
+    },
+    {
+      "name": "17. Atualizar carro completo",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/carros/{{carId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": 900001,\n  \"marca\": \"Teste ADAD\",\n  \"modelo\": \"Demonstracao\",\n  \"ano\": 2026,\n  \"combustivel\": \"Gasolina\",\n  \"potencia_cv\": 100,\n  \"cor\": \"Branco\",\n  \"preco_eur\": 21000,\n  \"caixa_velocidades\": \"Manual\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "18. Atualizar utilizador",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Aluno atualizado\",\n  \"email\": \"aluno@example.invalid\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "19. Remover SÓ o carro de demonstração e a review",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/carros/{{carId}}"
+      }
+    },
+    {
+      "name": "20. Remover SÓ o utilizador de demonstração",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/users/{{userId}}"
+      }
+    },
+    {
+      "name": "21. Paginação: segunda página",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/carros?page=2&limit=10"
+      }
+    },
+    {
+      "name": "22. Erro esperado 400",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/carros?limit=21"
+      }
+    },
+    {
+      "name": "23. Rota inicial",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/"
+      }
+    }
+  ]
+}
